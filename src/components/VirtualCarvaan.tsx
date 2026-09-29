@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SkipBack, SkipForward } from "lucide-react";
+import { ARTIST_STATIONS, SPECIAL_STATIONS } from "@/data/songs";
 import { useMusicPlayer } from "@/hooks/useMusicPlayer";
 import { useUiSounds } from "@/hooks/useUiSounds";
 import Display from "./Display";
 import Speaker from "./Speaker";
 import VolumeKnob from "./VolumeKnob";
-
-/** The three round silver keys on the real hardware — wired to real playlists. */
-const ARTISTES = ["Kishore Kumar", "Lata Mangeshkar", "Mohammed Rafi", "Asha Bhosle"];
-const SPECIALS_MIX = ["Romance", "Rain", "Travel"];
 
 type Mode = "artistes" | "specials" | "geetmala" | null;
 
@@ -16,7 +13,11 @@ export default function VirtualCarvaan() {
   const [on, setOn] = useState(false);
   const [entered, setEntered] = useState(false);
   const [activeMode, setActiveMode] = useState<Mode>(null);
-  const [artisteIdx, setArtisteIdx] = useState(0);
+  /* CURRENT STATION — the queue context. Next/prev/auto-advance
+     always stay inside this station until the user changes it. */
+  const [station, setStation] = useState<string | null>(null);
+  const [artisteIdx, setArtisteIdx] = useState(-1);
+  const [specialIdx, setSpecialIdx] = useState(-1);
   const [staticFlash, setStaticFlash] = useState(false);
 
   const ui = useUiSounds();
@@ -25,11 +26,25 @@ export default function VirtualCarvaan() {
   const onRef = useRef(on);
   onRef.current = on;
 
-  const tiltRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageW, setStageW] = useState(900);
 
-  /* Static burst whenever the current track changes. */
+  /* Measure the object so the rotary knob stays proportional at any scale. */
   useEffect(() => {
-    if (!onRef.current || !player.currentTrack) return;
+    const el = stageRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect.width;
+      if (w) setStageW(w);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  /* Tuning blip + display refresh whenever the station queue advances
+     to a playable song. Metadata-only skips stay silent. */
+  useEffect(() => {
+    if (!onRef.current || !player.currentTrack?.previewUrl) return;
     setStaticFlash(true);
     ui.staticBurst(0.25);
     const t = setTimeout(() => setStaticFlash(false), 250);
@@ -43,25 +58,8 @@ export default function VirtualCarvaan() {
     return () => clearTimeout(t);
   }, []);
 
-  /* Subtle tactile tilt: hovering the object shifts its light, not its layout. */
-  const handleTilt = useCallback((e: React.MouseEvent) => {
-    const el = tiltRef.current;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
-    const py = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
-    el.style.setProperty("--tx", `${(px * 3).toFixed(2)}deg`);
-    el.style.setProperty("--ty", `${(-py * 3).toFixed(2)}deg`);
-    el.style.setProperty("--lx", `${(50 + px * 30).toFixed(1)}%`);
-  }, []);
-
-  const resetTilt = useCallback(() => {
-    const el = tiltRef.current;
-    if (!el) return;
-    el.style.setProperty("--tx", "0deg");
-    el.style.setProperty("--ty", "0deg");
-    el.style.setProperty("--lx", "50%");
-  }, []);
+  /* NOTE: the cabinet is deliberately anchored — no cursor-driven
+     movement. Only the controls themselves respond (press, rotate). */
 
   /* Push the big knob, like a car radio — toggles power. */
   const handlePower = useCallback(() => {
@@ -69,6 +67,7 @@ export default function VirtualCarvaan() {
       setOn(true);
       ui.powerOn();
       setActiveMode("geetmala");
+      setStation("Geetmala");
       setTimeout(() => {
         player.loadDefault(true);
       }, 450);
@@ -79,29 +78,39 @@ export default function VirtualCarvaan() {
     }
   }, [on, player, ui]);
 
-  /* ARTISTES key — each press tunes to the next legend. Real playlists, real data. */
+  /* ARTISTES key — each press tunes to the next artist station, which
+     then plays continuously until the user changes station. */
   const handleArtistes = useCallback(() => {
     if (!on) return;
     ui.tick(1400, 0.02, 0.03);
-    const next = (artisteIdx + 1) % ARTISTES.length;
+    const next = (artisteIdx + 1) % ARTIST_STATIONS.length;
     setArtisteIdx(next);
+    setSpecialIdx(-1);
     setActiveMode("artistes");
-    player.loadArtist(ARTISTES[next], true);
+    setStation(ARTIST_STATIONS[next]);
+    player.loadArtist(ARTIST_STATIONS[next], true);
   }, [on, artisteIdx, player, ui]);
 
-  /* SPECIALS key — a mixed tape of romance, rain and travel. */
+  /* SPECIALS key — each press tunes to the next curated station. */
   const handleSpecials = useCallback(() => {
     if (!on) return;
     ui.tick(1400, 0.02, 0.03);
+    const next = (specialIdx + 1) % SPECIAL_STATIONS.length;
+    const st = SPECIAL_STATIONS[next];
+    setSpecialIdx(next);
+    setArtisteIdx(-1);
     setActiveMode("specials");
-    player.loadMix(SPECIALS_MIX, true);
-  }, [on, player, ui]);
+    setStation(st.label);
+    if (st.kind === "favourites") player.loadFavourites(true);
+    else player.loadCategory(st.category, true);
+  }, [on, specialIdx, player, ui]);
 
   /* GEETMALA key — the evergreen countdown, the whole shelf. */
   const handleGeetmala = useCallback(() => {
     if (!on) return;
     ui.tick(1400, 0.02, 0.03);
     setActiveMode("geetmala");
+    setStation("Geetmala");
     player.loadDefault(true);
   }, [on, player, ui]);
 
@@ -139,6 +148,9 @@ export default function VirtualCarvaan() {
 
   const playing = player.playbackState === "playing";
 
+  /* The big dial scales with the cabinet — always substantial, never tiny. */
+  const knobSize = Math.max(72, Math.min(168, Math.round(stageW * 0.175)));
+
   const modeBtn = (label: string, active: boolean, fn: () => void) => (
     <span className="mode-key" key={label}>
       <span className="mode-label">{label}</span>
@@ -163,22 +175,12 @@ export default function VirtualCarvaan() {
 
       <div
         className={`carvaan-stage ${entered ? "entered" : ""}`}
-        onMouseMove={handleTilt}
-        onMouseLeave={resetTilt}
+        ref={stageRef}
       >
-        <div className="shell-tilt" ref={tiltRef}>
-          {/* carry handle */}
-          <div className="handle" aria-hidden="true">
-            <span className="handle-arm left" />
-            <span className="handle-grip" />
-            <span className="handle-arm right" />
-          </div>
-
+        <div className="shell-tilt">
           <div className={`radio-shell ${on ? "on" : "off"} ${staticFlash ? "static" : ""}`}>
             <div className="shell-sheen" aria-hidden="true" />
             <div className="shell-curve" aria-hidden="true" />
-            <span className="clasp left" aria-hidden="true" />
-            <span className="clasp right" aria-hidden="true" />
             <span className="screw tl" aria-hidden="true" />
             <span className="screw tr" aria-hidden="true" />
             <span className="screw bl" aria-hidden="true" />
@@ -198,7 +200,7 @@ export default function VirtualCarvaan() {
                     value={player.volume}
                     onChange={player.setVolume}
                     on={on}
-                    size={96}
+                    size={knobSize}
                     onPush={handlePower}
                     onTick={() => ui.tick(1600, 0.02, 0.03)}
                   />
@@ -220,14 +222,17 @@ export default function VirtualCarvaan() {
                 role="button"
                 aria-label={on ? (playing ? "Pause" : "Play") : "Switch on"}
               >
-                <Display
-                  on={on}
-                  playing={playing}
-                  title={player.currentTrack?.title ?? ""}
-                  artist={player.currentTrack?.artist ?? ""}
-                  category={player.currentTrack?.category ?? ""}
-                  playbackState={player.playbackState}
-                />
+                {/* key remounts per song: restarts the tiny LCD refresh pulse */}
+                <div className="lcd-refresh" key={player.currentTrack?.id ?? "idle"}>
+                  <Display
+                    on={on}
+                    playing={playing}
+                    title={player.currentTrack?.title ?? ""}
+                    artist={player.currentTrack?.artist ?? ""}
+                    category={station ?? player.currentTrack?.category ?? ""}
+                    playbackState={player.playbackState}
+                  />
+                </div>
               </div>
               <div className="band-btns">
                 <div className="band-keys">
@@ -267,9 +272,9 @@ export default function VirtualCarvaan() {
 
             <div className="chrome-strip" aria-hidden="true" />
 
-            {/* speaker grille */}
+            {/* speaker grille — the whole lower body */}
             <div className="speaker-panel">
-              <Speaker on={on} playing={playing} cols={26} rows={12} />
+              <Speaker on={on} playing={playing} cols={34} rows={15} />
             </div>
 
             <p className="engraved" aria-hidden="true">tap screen ❚❚&nbsp;&nbsp;·&nbsp;&nbsp;artistes ↻ cycles legends</p>

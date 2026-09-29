@@ -3,9 +3,10 @@
 @tailwind utilities;
 
 /* ================================================================
-   VIRTUAL CARVAAN — a radio on a table, under a warm lamp.
-   The device is a physical object with weight: enamel curvature,
-   machined chrome, glass, screws, cast shadow. Nothing else.
+   VIRTUAL CARVAAN — a giant handleless royal-blue radio
+   sitting in a warm ivory gallery. Wide vintage silhouette,
+   enamel material, machined chrome, glass display, mesh speaker.
+   Everything inside scales with the cabinet (cqw).
    ================================================================ */
 :root {
   --enamel-hi: #5a70f2;
@@ -28,14 +29,14 @@ html, body, #root {
 
 body {
   font-family: var(--sans);
-  background: #14100a;
+  background: #f2e8d2;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
   overscroll-behavior: none;
 }
 
 /* ================================================================
-   STUDIO — dark listening room, one warm lamp, wooden table
+   GALLERY — warm ivory, soft studio light, quiet paper tone
    ================================================================ */
 .carvaan-page {
   position: relative;
@@ -45,41 +46,10 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.wall {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
   background:
-    radial-gradient(75% 55% at 50% 30%, rgba(255, 214, 150, 0.14), rgba(255, 214, 150, 0) 65%),
-    linear-gradient(180deg, #262011 0%, #1a1409 55%, #100c06 100%);
-}
-
-.spot {
-  position: absolute;
-  z-index: 0;
-  left: 50%;
-  top: -18%;
-  width: min(760px, 110vw);
-  height: 80%;
-  transform: translateX(-50%);
-  background: radial-gradient(ellipse at top, rgba(255, 226, 170, 0.20) 0%, rgba(255, 226, 170, 0) 62%);
-  pointer-events: none;
-}
-
-.table {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 31%;
-  background:
-    linear-gradient(180deg, rgba(255, 226, 170, 0.10) 0%, rgba(255, 226, 170, 0) 22%),
-    repeating-linear-gradient(90deg, rgba(0,0,0,0.10) 0 2px, transparent 2px 140px),
-    linear-gradient(180deg, #6e4c27 0%, #4c3117 34%, #2c1c0c 100%);
-  box-shadow: inset 0 2px 0 rgba(255, 232, 190, 0.35);
+    radial-gradient(80% 62% at 50% 38%, #fdf8ea 0%, rgba(253, 248, 234, 0) 62%),
+    radial-gradient(120% 100% at 50% 110%, #e2cda1 0%, rgba(226, 205, 161, 0) 55%),
+    linear-gradient(180deg, #f6efdc 0%, #f0e2c4 58%, #e4cfa3 100%);
 }
 
 .carvaan-page::after {
@@ -87,21 +57,22 @@ body {
   position: absolute;
   inset: 0;
   z-index: 60;
-  opacity: 0.06;
-  mix-blend-mode: overlay;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
   pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ================================================================
-   THE OBJECT — sized like a product photograph, always in frame
+   THE OBJECT — massive, handleless, always in frame
    ================================================================ */
 .carvaan-stage {
   position: relative;
   z-index: 2;
-  width: min(560px, 93vw, 74dvh);
+  width: min(90vw, 117dvh, 1400px);
+  container-type: inline-size;
   opacity: 0;
-  transform: scale(0.96) translateY(14px);
+  transform: scale(0.97) translateY(14px);
   transition: opacity 1s ease, transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .carvaan-stage.entered { opacity: 1; transform: none; }
@@ -111,59 +82,30 @@ body {
   --ty: 0deg;
   --lx: 50%;
   width: 100%;
-  perspective: 1600px;
+  perspective: 2200px;
 }
 
-/* ---------- carry handle ---------- */
-.handle { position: relative; height: clamp(34px, 6dvh, 52px); z-index: 0; }
-.handle-arm {
-  position: absolute;
-  bottom: -10px;
-  width: 13px;
-  height: calc(100% + 6px);
-  border-radius: 7px;
-  background: linear-gradient(90deg, #6f767f 0%, #eef2f5 28%, #c6ccd3 52%, #9aa1ab 78%, #5f666e 100%);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6), inset 0 0 2px rgba(0, 0, 0, 0.4);
-}
-.handle-arm.left { left: 11%; }
-.handle-arm.right { right: 11%; }
-.handle-grip {
-  position: absolute;
-  top: 16%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 62%;
-  height: 66%;
-  min-height: 20px;
-  border-radius: 999px;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 40%),
-    linear-gradient(180deg, #3d4fd8 0%, #22309f 48%, #101a5e 100%);
-  box-shadow:
-    0 6px 12px rgba(0, 0, 0, 0.55),
-    inset 0 2px 2px rgba(255, 255, 255, 0.4),
-    inset 0 -5px 8px rgba(0, 0, 0, 0.5);
-}
-
-/* ---------- enamel shell ---------- */
+/* ---------- enamel cabinet: wide vintage silhouette ---------- */
 .radio-shell {
   position: relative;
-  z-index: 1;
   width: 100%;
-  border-radius: 48px;
-  padding: clamp(16px, 3vmin, 26px) clamp(16px, 3.4vmin, 28px) clamp(12px, 2.4vmin, 20px);
+  aspect-ratio: 1.32 / 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 4.6cqw;
+  padding: 2.8cqw 3.2cqw 2cqw;
   transform: rotateX(var(--ty)) rotateY(var(--tx));
   transition: transform 0.25s ease-out, filter 0.5s ease, box-shadow 0.5s ease;
   background:
     linear-gradient(112deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 32%),
     linear-gradient(165deg, var(--enamel-hi) 0%, var(--enamel) 30%, #1c2aa8 62%, var(--enamel-lo) 100%);
-  border: 1px solid rgba(3, 6, 24, 0.85);
+  border: 1px solid rgba(6, 12, 40, 0.7);
   box-shadow:
-    0 50px 90px rgba(0, 0, 0, 0.60),
-    0 18px 36px rgba(0, 0, 0, 0.5),
-    0 0 0 2px rgba(3, 5, 20, 0.55),
-    inset 0 2px 3px rgba(255, 255, 255, 0.55),
-    inset 0 -20px 40px rgba(4, 8, 35, 0.55),
+    0 7cqw 9cqw rgba(43, 42, 90, 0.28),
+    0 2cqw 4cqw rgba(43, 42, 90, 0.22),
+    0 0 0 0.35cqw rgba(6, 10, 34, 0.5),
+    inset 0 0.35cqw 0.5cqw rgba(255, 255, 255, 0.55),
+    inset 0 -2.4cqw 4.5cqw rgba(4, 8, 35, 0.5),
     inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
@@ -178,15 +120,15 @@ body {
   pointer-events: none;
 }
 
-/* rounded-body falloff: darkens the left/right edges like a curved cabinet */
+/* rounded-cabinet falloff + base weight */
 .shell-curve {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(2,4,18,0.40) 0%, rgba(2,4,18,0) 13%, rgba(2,4,18,0) 87%, rgba(2,4,18,0.40) 100%),
-    linear-gradient(180deg, rgba(2,4,18,0) 68%, rgba(2,4,18,0.30) 100%);
+    linear-gradient(90deg, rgba(2,4,18,0.38) 0%, rgba(2,4,18,0) 12%, rgba(2,4,18,0) 88%, rgba(2,4,18,0.38) 100%),
+    linear-gradient(180deg, rgba(2,4,18,0) 70%, rgba(2,4,18,0.28) 100%);
 }
 
 .shell-sheen {
@@ -195,42 +137,30 @@ body {
   border-radius: inherit;
   pointer-events: none;
   background:
-    radial-gradient(58% 24% at var(--lx) 0%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 70%),
+    radial-gradient(56% 22% at var(--lx) 0%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 70%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 24%);
 }
 
-.radio-shell.off { filter: saturate(0.88) brightness(0.97); }
+.radio-shell.off { filter: saturate(0.9) brightness(0.98); }
 .radio-shell.on {
   box-shadow:
-    0 50px 90px rgba(0, 0, 0, 0.62),
-    0 18px 36px rgba(0, 0, 0, 0.5),
-    0 0 70px rgba(64, 92, 235, 0.22),
-    0 0 0 2px rgba(3, 5, 20, 0.55),
-    inset 0 2px 3px rgba(255, 255, 255, 0.6),
-    inset 0 -20px 40px rgba(4, 8, 35, 0.55),
+    0 7cqw 9cqw rgba(43, 42, 90, 0.30),
+    0 2cqw 4cqw rgba(43, 42, 90, 0.24),
+    0 0 9cqw rgba(64, 92, 235, 0.20),
+    0 0 0 0.35cqw rgba(6, 10, 34, 0.5),
+    inset 0 0.35cqw 0.5cqw rgba(255, 255, 255, 0.6),
+    inset 0 -2.4cqw 4.5cqw rgba(4, 8, 35, 0.5),
     inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .radio-shell.static { filter: brightness(1.07) contrast(1.04); }
 
-/* chrome clasps where the handle meets the body */
-.clasp {
-  position: absolute;
-  top: 34px;
-  width: 11px;
-  height: 36px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, #6f767f 0%, #eef2f5 35%, #b9bfc7 60%, #646b74 100%);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), inset 0 0 2px rgba(0, 0, 0, 0.45);
-  z-index: 2;
-}
-.clasp.left { left: 7px; }
-.clasp.right { right: 7px; }
-
-/* cabinet screws — tiny, honest hardware */
+/* cabinet screws */
 .screw {
   position: absolute;
-  width: 9px;
-  height: 9px;
+  width: 1.3cqw;
+  height: 1.3cqw;
+  min-width: 7px;
+  min-height: 7px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #c9cfd6, #7c838c 60%, #4a4f56);
   box-shadow: inset 0 1px 1px rgba(255,255,255,0.5), 0 1px 2px rgba(0,0,0,0.5);
@@ -247,49 +177,51 @@ body {
   background: rgba(0, 0, 0, 0.55);
   transform: rotate(41deg);
 }
-.screw.tl { top: 11px; left: 14px; }
-.screw.tr { top: 11px; right: 14px; }
+.screw.tl { top: 1.6cqw; left: 2cqw; }
+.screw.tr { top: 1.6cqw; right: 2cqw; }
 .screw.tr::after { transform: rotate(-24deg); }
-.screw.bl { bottom: 11px; left: 14px; }
+.screw.bl { bottom: 1.4cqw; left: 2cqw; }
 .screw.bl::after { transform: rotate(78deg); }
-.screw.br { bottom: 11px; right: 14px; }
+.screw.br { bottom: 1.4cqw; right: 2cqw; }
 .screw.br::after { transform: rotate(-57deg); }
 
-/* cast shadow on the table */
+/* contact shadow on the gallery floor */
 .floor-shadow {
-  width: 88%;
-  height: 34px;
-  margin: 20px auto 0;
+  width: 84%;
+  height: 3.4vmin;
+  margin: 2.6vmin auto 0;
   background:
-    radial-gradient(ellipse, rgba(64, 84, 220, 0.16) 0%, rgba(64, 84, 220, 0) 62%),
-    radial-gradient(ellipse, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 68%);
-  filter: blur(7px);
+    radial-gradient(ellipse, rgba(64, 84, 220, 0.14) 0%, rgba(64, 84, 220, 0) 62%),
+    radial-gradient(ellipse, rgba(74, 52, 20, 0.42) 0%, rgba(74, 52, 20, 0) 68%);
+  filter: blur(0.8vmin);
 }
 
-/* ---------- top blue face: three silver keys + big knob ---------- */
+/* ---------- top control deck ---------- */
 .face-top {
   position: relative;
   z-index: 1;
+  flex: 0 0 27%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 2px clamp(20px, 7vw, 56px) clamp(12px, 2.4vmin, 20px);
+  gap: 2cqw;
+  padding: 0 4cqw;
 }
 
-.modes { display: flex; gap: clamp(16px, 4.5vw, 30px); }
+.modes { display: flex; gap: 3.4cqw; }
 
 .mode-key {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
+  gap: 1.1cqw;
 }
 
 .mode-label {
-  font-size: 9px;
+  font-size: 1.4cqw;
   font-weight: 600;
-  letter-spacing: 1.3px;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
   text-transform: uppercase;
   color: #f3e6c2;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
@@ -297,8 +229,8 @@ body {
 }
 
 .mode-btn {
-  width: clamp(40px, 7vmin, 48px);
-  height: clamp(40px, 7vmin, 48px);
+  width: 8.4cqw;
+  height: 8.4cqw;
   border-radius: 50%;
   border: 1px solid rgba(3, 6, 24, 0.7);
   padding: 0;
@@ -306,14 +238,14 @@ body {
   position: relative;
   background: radial-gradient(circle at 35% 30%, #ffffff 0%, #d4d9df 45%, #9299a3 80%, #666d76 100%);
   box-shadow:
-    0 5px 9px rgba(0, 0, 0, 0.5),
-    inset 0 2px 2px rgba(255, 255, 255, 0.9),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.28);
+    0 0.8cqw 1.4cqw rgba(0, 0, 0, 0.5),
+    inset 0 0.35cqw 0.35cqw rgba(255, 255, 255, 0.9),
+    inset 0 -0.5cqw 1cqw rgba(0, 0, 0, 0.28);
   transition: transform 0.07s ease, box-shadow 0.1s ease;
 }
 .mode-btn-face {
   position: absolute;
-  inset: 7px;
+  inset: 15%;
   border-radius: 50%;
   background: repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,0.55) 0 1px, rgba(110,118,130,0.35) 1px 2px);
 }
@@ -322,8 +254,8 @@ body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 8px;
-  height: 8px;
+  width: 22%;
+  height: 22%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #f4f6f8, #9aa1ab);
@@ -338,29 +270,29 @@ body {
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.5),
     inset 0 2px 5px rgba(0, 0, 0, 0.4),
-    0 0 0 3px rgba(125, 180, 255, 0.55),
-    0 0 14px rgba(125, 180, 255, 0.5);
+    0 0 0 0.5cqw rgba(125, 180, 255, 0.55),
+    0 0 2cqw rgba(125, 180, 255, 0.5);
 }
 .mode-btn.disabled { opacity: 0.55; cursor: not-allowed; filter: grayscale(0.4); }
 .mode-btn:focus-visible { outline: 2px solid rgba(125, 180, 255, 0.8); outline-offset: 3px; }
 
-/* ---------- the big knob: knurled bezel, brushed dial, push for power ---------- */
+/* ---------- the big metal dial ---------- */
 .big-knob {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 1cqw;
 }
 
 .knurl {
   display: grid;
   place-items: center;
-  padding: 7px;
+  padding: 1cqw;
   border-radius: 50%;
   background: repeating-conic-gradient(from 0deg, #e4e9ee 0 2.5deg, #767d86 2.5deg 5deg);
   box-shadow:
-    0 9px 18px rgba(0, 0, 0, 0.55),
+    0 1.2cqw 2.4cqw rgba(0, 0, 0, 0.55),
     inset 0 1px 2px rgba(255, 255, 255, 0.75),
     inset 0 -2px 4px rgba(0, 0, 0, 0.45);
 }
@@ -390,16 +322,17 @@ body {
 .big-knob .knob.off { cursor: pointer; opacity: 1; filter: none; }
 .radio-shell.off .knurl { animation: knob-beckon 2.4s ease-in-out infinite; }
 @keyframes knob-beckon {
-  0%, 100% { box-shadow: 0 9px 18px rgba(0,0,0,0.55), inset 0 1px 2px rgba(255,255,255,0.75), inset 0 -2px 4px rgba(0,0,0,0.45); }
-  50% { box-shadow: 0 9px 18px rgba(0,0,0,0.55), inset 0 1px 2px rgba(255,255,255,0.75), inset 0 -2px 4px rgba(0,0,0,0.45), 0 0 24px rgba(125,180,255,0.6); }
+  0%, 100% { box-shadow: 0 1.2cqw 2.4cqw rgba(0,0,0,0.55), inset 0 1px 2px rgba(255,255,255,0.75), inset 0 -2px 4px rgba(0,0,0,0.45); }
+  50% { box-shadow: 0 1.2cqw 2.4cqw rgba(0,0,0,0.55), inset 0 1px 2px rgba(255,255,255,0.75), inset 0 -2px 4px rgba(0,0,0,0.45), 0 0 3cqw rgba(125,180,255,0.6); }
 }
 
 .knob-engraved {
-  font-size: 9px;
+  font-size: 1.3cqw;
   font-weight: 600;
-  letter-spacing: 2px;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
   text-transform: uppercase;
-  color: rgba(243, 230, 194, 0.78);
+  color: rgba(243, 230, 194, 0.8);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
@@ -425,37 +358,40 @@ body {
 
 /* ---------- chrome divider strips ---------- */
 .chrome-strip {
-  height: 5px;
-  margin: 0 calc(clamp(16px, 3.4vmin, 28px) * -1);
+  flex: 0 0 auto;
+  height: 0.75cqw;
+  min-height: 4px;
+  margin: 0 -3.2cqw;
   background: linear-gradient(180deg, #f7f9fb 0%, #c9cfd6 38%, #767d86 55%, #edf1f4 100%);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 -1px 1px rgba(255, 255, 255, 0.3);
   border-bottom: 1px solid rgba(0, 0, 0, 0.55);
 }
 
-/* ---------- black band: LCD + prev/next + on-air lamp ---------- */
+/* ---------- black band: recessed display + embedded keys ---------- */
 .band {
   position: relative;
-  margin: 0 calc(clamp(16px, 3.4vmin, 28px) * -1);
-  padding: clamp(10px, 2vmin, 15px) clamp(18px, 4.5vw, 44px);
+  flex: 0 0 24%;
+  margin: 0 -3.2cqw;
+  padding: 1.6cqw 4cqw;
   display: flex;
-  align-items: center;
-  gap: 14px;
+  align-items: stretch;
+  gap: 2cqw;
   background: linear-gradient(180deg, #33363d 0%, #17181c 32%, #090a0d 100%);
-  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.65);
+  box-shadow: inset 0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.65);
 }
 
-.display-tap { flex: 1; min-width: 0; cursor: pointer; border-radius: 5px; }
+.display-tap { flex: 1; min-width: 0; cursor: pointer; border-radius: 0.6cqw; }
 .display-tap:focus-visible { outline: 2px solid rgba(125, 180, 255, 0.7); outline-offset: 2px; }
 
 .display {
   position: relative;
-  height: clamp(72px, 12dvh, 100px);
+  height: 100%;
   width: 100%;
-  border-radius: 4px;
+  border-radius: 0.6cqw;
   background: linear-gradient(180deg, #04060b 0%, #020306 100%);
   border: 1px solid #000;
   box-shadow:
-    inset 0 3px 10px rgba(0, 0, 0, 0.95),
+    inset 0 0.5cqw 1.4cqw rgba(0, 0, 0, 0.95),
     inset 0 0 0 1px rgba(125, 180, 255, 0.06),
     0 1px 0 rgba(255, 255, 255, 0.08);
   overflow: hidden;
@@ -465,11 +401,10 @@ body {
 .display.on {
   filter: brightness(1);
   box-shadow:
-    inset 0 3px 10px rgba(0, 0, 0, 0.9),
+    inset 0 0.5cqw 1.4cqw rgba(0, 0, 0, 0.9),
     inset 0 0 0 1px rgba(125, 180, 255, 0.08),
-    0 0 20px rgba(125, 180, 255, 0.18);
+    0 0 2.6cqw rgba(125, 180, 255, 0.18);
 }
-/* glass over the LCD */
 .display::after {
   content: "";
   position: absolute;
@@ -494,7 +429,7 @@ body {
 .display-content {
   position: relative;
   z-index: 2;
-  padding: 9px 14px;
+  padding: 1.1cqw 1.6cqw;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -503,45 +438,46 @@ body {
 }
 .display.on .display-content {
   color: var(--lcd-blue);
-  text-shadow: 0 0 8px rgba(125, 180, 255, 0.65);
+  text-shadow: 0 0 1cqw rgba(125, 180, 255, 0.65);
 }
 .display-top { display: flex; justify-content: space-between; align-items: center; order: 0; }
-.display-label { font-size: 8px; letter-spacing: 2px; opacity: 0.8; font-weight: 600; }
-.display-status { font-size: 8px; letter-spacing: 1.5px; display: flex; align-items: center; gap: 4px; opacity: 0.8; font-weight: 600; }
+.display-label { font-size: 1.05cqw; letter-spacing: 0.22em; opacity: 0.8; font-weight: 600; }
+.display-status { font-size: 1.05cqw; letter-spacing: 0.18em; display: flex; align-items: center; gap: 0.6cqw; opacity: 0.8; font-weight: 600; }
 .display-status.live { opacity: 1; }
-.status-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.4; }
+.status-dot { width: 0.7cqw; height: 0.7cqw; min-width: 4px; min-height: 4px; border-radius: 50%; background: currentColor; opacity: 0.4; }
 .display-status.live .status-dot { opacity: 1; animation: blink 1.4s ease-in-out infinite; }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
-/* photo LCD: big artiste line, small song line beneath */
 .display-title-wrap { overflow: hidden; white-space: nowrap; order: 2; }
 .display-artist {
   order: 1;
-  font-size: clamp(15px, 3vmin, 21px);
+  font-size: 3.1cqw;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .display-title {
-  font-size: clamp(9px, 1.8vmin, 12px);
+  font-size: 1.5cqw;
   font-weight: 500;
-  letter-spacing: 2px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   opacity: 0.85;
 }
 .display-bottom { display: flex; align-items: flex-end; justify-content: flex-end; gap: 10px; order: 3; }
-.display-meta { display: flex; gap: 8px; align-items: center; font-size: 9px; font-weight: 600; letter-spacing: 1.5px; }
+.display-meta { display: flex; gap: 8px; align-items: center; font-size: 1.1cqw; font-weight: 600; letter-spacing: 0.18em; }
 .display-cat { opacity: 0.85; text-transform: uppercase; }
 .visualizer { display: none; }
 
-.band-btns { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 0 0 auto; }
-.band-keys { display: flex; gap: 10px; }
+.band-btns { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1cqw; flex: 0 0 auto; }
+.band-keys { display: flex; gap: 1.2cqw; }
 .band-btn {
-  width: 30px;
-  height: 30px;
+  width: 4.4cqw;
+  height: 4.4cqw;
+  min-width: 26px;
+  min-height: 26px;
   border-radius: 50%;
   border: 1px solid #000;
   background: radial-gradient(circle at 35% 30%, #3d4149 0%, #17181c 60%, #060708 100%);
@@ -552,6 +488,7 @@ body {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.15);
   transition: transform 0.07s ease, box-shadow 0.07s ease, color 0.1s ease;
 }
+.band-btn svg { width: 38%; height: 38%; }
 .band-btn:hover { transform: translateY(-1px); color: #fff; }
 .band-btn:active {
   transform: translateY(1px);
@@ -560,20 +497,22 @@ body {
 .band-btn.disabled { opacity: 0.35; cursor: not-allowed; }
 .band-btn:focus-visible { outline: 2px solid rgba(125, 180, 255, 0.7); outline-offset: 2px; }
 
-.band-lamprow { display: flex; align-items: center; gap: 6px; }
+.band-lamprow { display: flex; align-items: center; gap: 0.8cqw; }
 .band-led {
-  width: 8px;
-  height: 8px;
+  width: 1cqw;
+  height: 1cqw;
+  min-width: 6px;
+  min-height: 6px;
   border-radius: 50%;
   background: #431512;
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
   transition: background 0.3s ease, box-shadow 0.3s ease;
 }
-.band-led.lit { background: #ff5147; box-shadow: 0 0 9px rgba(255, 81, 71, 0.9); }
+.band-led.lit { background: #ff5147; box-shadow: 0 0 1.2cqw rgba(255, 81, 71, 0.9); }
 .band-ledlabel {
-  font-size: 7px;
+  font-size: 1cqw;
   font-weight: 600;
-  letter-spacing: 2px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.35);
 }
@@ -594,39 +533,42 @@ body {
   transition: width 0.3s linear;
 }
 
-/* ---------- speaker grille ---------- */
+/* ---------- speaker: the whole lower body ---------- */
 .speaker-panel {
   position: relative;
   z-index: 1;
-  padding: clamp(12px, 2.6vmin, 22px) clamp(8px, 2.4vw, 20px) clamp(4px, 1vmin, 8px);
+  flex: 1;
+  min-height: 0;
+  padding: 2.2cqw 1.5cqw 0.8cqw;
 }
 
 .speaker {
   position: relative;
   width: 100%;
-  min-height: clamp(120px, 24dvh, 210px);
+  height: 100%;
+  min-height: 0;
   background: transparent;
 }
 .speaker-ring {
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: clamp(120px, 24dvh, 210px);
+  min-height: 0;
   overflow: hidden;
-  border-radius: 6px;
-  box-shadow: inset 0 6px 18px rgba(2, 4, 18, 0.45), inset 0 -4px 12px rgba(2, 4, 18, 0.35);
+  border-radius: 1cqw;
+  box-shadow: inset 0 0.8cqw 2.4cqw rgba(2, 4, 18, 0.45), inset 0 -0.6cqw 1.6cqw rgba(2, 4, 18, 0.35);
 }
 .speaker-grille {
   position: absolute;
   inset: 0;
   display: grid;
-  gap: clamp(3px, 0.8vmin, 5px);
-  padding: 4px;
+  gap: 0.55cqw;
+  padding: 0.5cqw;
 }
 .speaker-dot {
   aspect-ratio: 1 / 1;
-  width: 92%;
-  max-height: 92%;
+  width: 94%;
+  max-height: 94%;
   place-self: center;
   border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #0b1550 55%, #04081f 100%);
@@ -642,37 +584,32 @@ body {
 }
 .speaker-center { display: none; }
 
-/* micro-instruction printed on the hardware itself */
+/* printed micro-instruction on the hardware */
 .engraved {
+  flex: 0 0 auto;
   margin: 0;
-  padding-top: clamp(4px, 1vmin, 8px);
+  padding-top: 1cqw;
   text-align: center;
-  font-size: 9px;
+  font-size: 1.25cqw;
   font-weight: 600;
-  letter-spacing: 2.5px;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
   text-transform: uppercase;
   color: rgba(243, 230, 194, 0.62);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
-/* ---------- windowed / small screens: same radio, tighter ---------- */
-@media (max-width: 560px) {
-  .face-top { padding-left: 12px; padding-right: 12px; }
-  .modes { gap: 13px; }
-  .mode-label { font-size: 8px; }
-  .clasp { display: none; }
-  .band { padding-left: 14px; padding-right: 14px; }
-}
-
-@media (max-height: 560px) {
-  .handle { height: 30px; }
-  .engraved { display: none; }
-  .speaker, .speaker-ring { min-height: 84px; }
-  .display { height: 68px; }
+/* Gentle LCD refresh when the station advances to a new song.
+   Opacity-only, 450ms, then rests — the glass stays calm. */
+.lcd-refresh { animation: lcd-refresh 0.45s ease; }
+@keyframes lcd-refresh {
+  0% { opacity: 0.2; }
+  100% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .carvaan-stage { opacity: 1; transform: none; transition: none; }
   .speaker.vibrating .speaker-grille { animation: none; }
   .radio-shell.off .knurl { animation: none; }
+  .lcd-refresh { animation: none; }
 }

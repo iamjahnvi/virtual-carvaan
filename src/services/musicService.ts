@@ -1,14 +1,14 @@
 import type { Track } from "@/types/music";
-import { songs as Catalog, type Song } from "@/data/songs";
+import { songs as Catalog, FAVOURITE_IDS, type Song } from "@/data/songs";
 
 function toTrack(song: Song): Track {
   return {
-    id: song.audio,
+    id: song.id,
     title: song.title,
     artist: song.artist,
-    album: "",
+    album: song.movie ?? "",
     cover: "",
-    previewUrl: song.audio,
+    previewUrl: song.audio ?? "",
     duration: 0,
     category: song.category,
     source: "local" as const,
@@ -19,6 +19,15 @@ export const musicService = {
   async searchByCategory(category: string): Promise<Track[]> {
     return Catalog
       .filter((song) => song.category === category)
+      .map(toTrack);
+  },
+
+  /** Curated favourites queue — our house selection, in shelf order. */
+  async searchFavourites(): Promise<Track[]> {
+    const order = new Map(FAVOURITE_IDS.map((id, i) => [id, i]));
+    return Catalog
+      .filter((song) => order.has(song.id))
+      .sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
       .map(toTrack);
   },
 

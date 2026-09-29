@@ -23,6 +23,7 @@ export type MusicPlayer = {
   loadCategory: (category: string, autoplay: boolean) => Promise<void>;
   loadArtist: (artist: string, autoplay: boolean) => Promise<void>;
   loadMix: (categories: string[], autoplay: boolean) => Promise<void>;
+  loadFavourites: (autoplay: boolean) => Promise<void>;
   loadMood: (mood: Mood, autoplay: boolean) => Promise<void>;
   loadDefault: (autoplay: boolean) => Promise<void>;
   stop: () => void;
@@ -114,13 +115,36 @@ export function useMusicPlayer(): MusicPlayer {
     }
   }, []);
 
+  /**
+   * Step through the CURRENT station queue, wrapping around at the ends.
+   * Entries without audio (metadata-only library records) are skipped
+   * instantly and silently, so a station always keeps playing.
+   * Never leaves the loaded queue.
+   */
+  const playIndex = useCallback(
+    (start: number, dir: 1 | -1, autoplay: boolean) => {
+      const list = playlistRef.current;
+      if (list.length === 0) return;
+      for (let n = 0; n < list.length; n++) {
+        const idx = (((start + n * dir) % list.length) + list.length) % list.length;
+        if (list[idx].previewUrl) {
+          setCurrentIndex(idx);
+          loadTrack(list[idx], autoplay);
+          return;
+        }
+      }
+      setPlaylist([]);
+      setCurrentIndex(0);
+      setPlaybackState("no-signal");
+    },
+    [loadTrack]
+  );
+  const playIndexRef = useRef(playIndex);
+  playIndexRef.current = playIndex;
+
   const next = useCallback(() => {
-    const list = playlistRef.current;
-    if (list.length === 0) return;
-    const idx = (indexRef.current + 1) % list.length;
-    setCurrentIndex(idx);
-    loadTrack(list[idx], true);
-  }, [loadTrack]);
+    playIndexRef.current(indexRef.current + 1, 1, true);
+  }, []);
   nextRef.current = next;
 
   const prev = useCallback(() => {
@@ -130,12 +154,8 @@ export function useMusicPlayer(): MusicPlayer {
       setProgress(0);
       return;
     }
-    const list = playlistRef.current;
-    if (list.length === 0) return;
-    const idx = (indexRef.current - 1 + list.length) % list.length;
-    setCurrentIndex(idx);
-    loadTrack(list[idx], true);
-  }, [loadTrack]);
+    playIndexRef.current(indexRef.current - 1, -1, true);
+  }, []);
 
   const play = useCallback(() => {
     const el = audioRef.current;
@@ -150,8 +170,12 @@ export function useMusicPlayer(): MusicPlayer {
       const list = playlistRef.current;
       if (list.length === 0) return;
       const idx = ((index % list.length) + list.length) % list.length;
-      setCurrentIndex(idx);
-      loadTrack(list[idx], true);
+      if (list[idx].previewUrl) {
+        setCurrentIndex(idx);
+        loadTrack(list[idx], true);
+      } else {
+        playIndexRef.current(idx + 1, 1, true);
+      }
     },
     [loadTrack]
   );
@@ -208,11 +232,14 @@ export function useMusicPlayer(): MusicPlayer {
           return;
         }
         setPlaylist(tracks);
-        setCurrentIndex(0);
         consecutiveErrorsRef.current = 0;
+        // keep the ref in sync immediately so queue stepping sees the new list
+        playlistRef.current = tracks;
         if (autoplay) {
-          loadTrack(tracks[0], true);
+          setCurrentIndex(0);
+          playIndexRef.current(0, 1, true);
         } else {
+          setCurrentIndex(0);
           setPlaybackState("paused");
         }
       } catch {
@@ -242,6 +269,13 @@ export function useMusicPlayer(): MusicPlayer {
   const loadMix = useCallback(
     async (categories: string[], autoplay: boolean) => {
       await loadPlaylist(() => musicService.searchByCategories(categories), autoplay);
+    },
+    [loadPlaylist]
+  );
+
+  const loadFavourites = useCallback(
+    async (autoplay: boolean) => {
+      await loadPlaylist(() => musicService.searchFavourites(), autoplay);
     },
     [loadPlaylist]
   );
@@ -281,6 +315,7 @@ export function useMusicPlayer(): MusicPlayer {
     loadCategory,
     loadArtist,
     loadMix,
+    loadFavourites,
     loadMood,
     loadDefault,
     stop,
