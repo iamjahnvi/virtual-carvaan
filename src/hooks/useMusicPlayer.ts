@@ -18,6 +18,8 @@ export type MusicPlayer = {
   prev: () => void;
   setVolume: (v: number) => void;
   seek: (fraction: number) => void;
+  /** Jump to a track inside the currently loaded playlist and play it. */
+  playAt: (index: number) => void;
   loadCategory: (category: string, autoplay: boolean) => Promise<void>;
   loadMood: (mood: Mood, autoplay: boolean) => Promise<void>;
   loadDefault: (autoplay: boolean) => Promise<void>;
@@ -141,6 +143,17 @@ export function useMusicPlayer(): MusicPlayer {
     });
   }, []);
 
+  const playAt = useCallback(
+    (index: number) => {
+      const list = playlistRef.current;
+      if (list.length === 0) return;
+      const idx = ((index % list.length) + list.length) % list.length;
+      setCurrentIndex(idx);
+      loadTrack(list[idx], true);
+    },
+    [loadTrack]
+  );
+
   const pause = useCallback(() => {
     audioRef.current?.pause();
   }, []);
@@ -246,6 +259,7 @@ export function useMusicPlayer(): MusicPlayer {
     toggle,
     next,
     prev,
+    playAt,
     setVolume,
     seek,
     loadCategory,
