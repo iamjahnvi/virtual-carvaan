@@ -114,14 +114,20 @@ export type SpecialStation =
   | { label: string; kind: "favourites" }
   | { label: string; kind: "category"; category: string };
 
-/** Curated stations on the SPECIALS key — our Virtual Carvaan favourites first. */
+/** Curated stations on the SPECIALS key — small, focused set. */
 export const SPECIAL_STATIONS: SpecialStation[] = [
   { label: "Favourites", kind: "favourites" },
   { label: "Romance", kind: "category", category: "Romance" },
-  { label: "Evergreen", kind: "category", category: "Evergreen" },
   { label: "Ghazals", kind: "category", category: "Ghazals" },
-  { label: "Sad", kind: "category", category: "Sad" },
-  { label: "Duets", kind: "category", category: "Duets" },
+];
+
+export type GeetmalaStation = { label: string; category: string };
+
+/** Geetmala countdown volumes on the GEETMALA key. */
+export const GEETMALA_STATIONS: GeetmalaStation[] = [
+  { label: "Geetmala · Evergreen", category: "Evergreen" },
+  { label: "Geetmala · 70s", category: "70s" },
+  { label: "Geetmala · 90s", category: "90s" },
 ];
 
 /**

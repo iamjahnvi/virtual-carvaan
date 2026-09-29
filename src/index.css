@@ -71,18 +71,16 @@ body {
   z-index: 2;
   width: min(90vw, 117dvh, 1400px);
   container-type: inline-size;
+  /* anchored cabinet: fade-in only, never moves */
   opacity: 0;
-  transform: scale(0.97) translateY(14px);
-  transition: opacity 1s ease, transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity 1s ease;
 }
-.carvaan-stage.entered { opacity: 1; transform: none; }
+.carvaan-stage.entered { opacity: 1; }
 
 .shell-tilt {
-  --tx: 0deg;
-  --ty: 0deg;
+  /* static 3D only: --lx anchors the top sheen. Nothing animates this. */
   --lx: 50%;
   width: 100%;
-  perspective: 2200px;
 }
 
 /* ---------- enamel cabinet: wide vintage silhouette ---------- */
@@ -94,8 +92,8 @@ body {
   flex-direction: column;
   border-radius: 4.6cqw;
   padding: 2.8cqw 3.2cqw 2cqw;
-  transform: rotateX(var(--ty)) rotateY(var(--tx));
-  transition: transform 0.25s ease-out, filter 0.5s ease, box-shadow 0.5s ease;
+  /* cabinet never moves: no transform here, only material transitions */
+  transition: filter 0.5s ease, box-shadow 0.5s ease;
   background:
     linear-gradient(112deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0) 32%),
     linear-gradient(165deg, var(--enamel-hi) 0%, var(--enamel) 30%, #1c2aa8 62%, var(--enamel-lo) 100%);
@@ -608,7 +606,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .carvaan-stage { opacity: 1; transform: none; transition: none; }
+  .carvaan-stage { opacity: 1; transition: none; }
   .speaker.vibrating .speaker-grille { animation: none; }
   .radio-shell.off .knurl { animation: none; }
   .lcd-refresh { animation: none; }

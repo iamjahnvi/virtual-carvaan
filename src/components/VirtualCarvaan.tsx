@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SkipBack, SkipForward } from "lucide-react";
-import { ARTIST_STATIONS, SPECIAL_STATIONS } from "@/data/songs";
+import { ARTIST_STATIONS, SPECIAL_STATIONS, GEETMALA_STATIONS } from "@/data/songs";
 import { useMusicPlayer } from "@/hooks/useMusicPlayer";
 import { useUiSounds } from "@/hooks/useUiSounds";
 import Display from "./Display";
@@ -18,6 +18,7 @@ export default function VirtualCarvaan() {
   const [station, setStation] = useState<string | null>(null);
   const [artisteIdx, setArtisteIdx] = useState(-1);
   const [specialIdx, setSpecialIdx] = useState(-1);
+  const [geetmalaIdx, setGeetmalaIdx] = useState(-1);
   const [staticFlash, setStaticFlash] = useState(false);
 
   const ui = useUiSounds();
@@ -86,6 +87,7 @@ export default function VirtualCarvaan() {
     const next = (artisteIdx + 1) % ARTIST_STATIONS.length;
     setArtisteIdx(next);
     setSpecialIdx(-1);
+    setGeetmalaIdx(-1);
     setActiveMode("artistes");
     setStation(ARTIST_STATIONS[next]);
     player.loadArtist(ARTIST_STATIONS[next], true);
@@ -99,20 +101,27 @@ export default function VirtualCarvaan() {
     const st = SPECIAL_STATIONS[next];
     setSpecialIdx(next);
     setArtisteIdx(-1);
+    setGeetmalaIdx(-1);
     setActiveMode("specials");
     setStation(st.label);
     if (st.kind === "favourites") player.loadFavourites(true);
     else player.loadCategory(st.category, true);
   }, [on, specialIdx, player, ui]);
 
-  /* GEETMALA key — the evergreen countdown, the whole shelf. */
+  /* GEETMALA key — each press tunes the next countdown volume.
+     Songs stay inside that volume until the user changes station. */
   const handleGeetmala = useCallback(() => {
     if (!on) return;
     ui.tick(1400, 0.02, 0.03);
+    const next = (geetmalaIdx + 1) % GEETMALA_STATIONS.length;
+    const vol = GEETMALA_STATIONS[next];
+    setGeetmalaIdx(next);
+    setArtisteIdx(-1);
+    setSpecialIdx(-1);
     setActiveMode("geetmala");
-    setStation("Geetmala");
-    player.loadDefault(true);
-  }, [on, player, ui]);
+    setStation(vol.label);
+    player.loadCategory(vol.category, true);
+  }, [on, geetmalaIdx, player, ui]);
 
   /* Tap the LCD — pauses and resumes, like tapping a real display. */
   const handleDisplayTap = useCallback(() => {
