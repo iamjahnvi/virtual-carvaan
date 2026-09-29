@@ -6,6 +6,8 @@ type Props = {
   onChange: (v: number) => void;
   on?: boolean;
   onTick?: () => void;
+  /** Fired on a short press without drag — like pushing a car-radio knob. Works even when off. */
+  onPush?: () => void;
   minAngle?: number;
   maxAngle?: number;
   size?: number;
@@ -13,7 +15,7 @@ type Props = {
 
 /** Physical circular knob. Drag vertically or use wheel to change value. Rotates visually. */
 export default function VolumeKnob({
-  label, value, onChange, on = true, onTick,
+  label, value, onChange, on = true, onTick, onPush,
   minAngle = -135, maxAngle = 135, size = 96,
 }: Props) {
   const [dragging, setDragging] = useState(false);
@@ -21,10 +23,12 @@ export default function VolumeKnob({
   const startY = useRef(0);
   const startVal = useRef(0);
   const lastTick = useRef(0);
+  const downAt = useRef({ x: 0, y: 0, t: 0 });
 
   const angle = minAngle + (maxAngle - minAngle) * value;
 
   const handlePointerDown = useCallback((e: React.PointerEvent) => {
+    downAt.current = { x: e.clientX, y: e.clientY, t: Date.now() };
     if (!on) return;
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     startY.current = e.clientY;
@@ -47,7 +51,13 @@ export default function VolumeKnob({
   const handlePointerUp = useCallback((e: React.PointerEvent) => {
     setDragging(false);
     try { (e.target as HTMLElement).releasePointerCapture(e.pointerId); } catch { /* noop */ }
-  }, []);
+    // push, not drag: short press with (almost) no travel
+    if (onPush) {
+      const d = downAt.current;
+      const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+      if (moved < 7 && Date.now() - d.t < 500) onPush();
+    }
+  }, [onPush]);
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
     if (!on) return;

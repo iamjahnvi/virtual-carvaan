@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SkipBack, SkipForward } from "lucide-react";
 import { presets, songs, type Song } from "@/data/songs";
 import { findFact } from "@/data/facts";
 import { memories } from "@/data/memories";
@@ -7,12 +8,14 @@ import { useUiSounds } from "@/hooks/useUiSounds";
 import Display from "./Display";
 import Speaker from "./Speaker";
 import VolumeKnob from "./VolumeKnob";
-import StationKnob from "./StationKnob";
-import ControlButtons from "./ControlButtons";
-import PowerButton from "./PowerButton";
-import PresetButtons from "./PresetButtons";
 
 const pad = (n: number) => String(n + 1).padStart(2, "0");
+
+/** The three round silver keys on the real hardware — wired to real playlists. */
+const ARTISTES = ["Kishore Kumar", "Lata Mangeshkar", "Mohammed Rafi", "Asha Bhosle"];
+const SPECIALS_MIX = ["Romance", "Rain", "Travel"];
+
+type Mode = "artistes" | "specials" | "geetmala" | null;
 
 /** Live wall-clock for the corner of the scene — real time, like saloon's "2:15 pm". */
 function useClock() {
@@ -32,6 +35,8 @@ export default function VirtualCarvaan() {
   const [on, setOn] = useState(false);
   const [entered, setEntered] = useState(false);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [activeMode, setActiveMode] = useState<Mode>(null);
+  const [artisteIdx, setArtisteIdx] = useState(0);
   const [staticFlash, setStaticFlash] = useState(false);
   const [memory, setMemory] = useState<string | null>(null);
   const [shelfOpen, setShelfOpen] = useState(false);
@@ -94,40 +99,81 @@ export default function VirtualCarvaan() {
     el.style.setProperty("--lx", "50%");
   }, []);
 
+  /* Push the big knob, like a car radio — toggles power. */
   const handlePower = useCallback(() => {
     if (!on) {
       setOn(true);
       ui.powerOn();
+      setActiveMode("geetmala");
       setTimeout(() => {
-        if (activeCategory) {
-          player.loadCategory(activeCategory, true);
-        } else {
-          player.loadDefault(true);
-        }
+        player.loadDefault(true);
       }, 450);
     } else {
       setOn(false);
       ui.powerOff();
       player.stop();
     }
-  }, [on, activeCategory, player, ui]);
+  }, [on, player, ui]);
 
   const handlePreset = useCallback(
     (cat: string) => {
       setActiveCategory(cat);
+      setActiveMode(null);
       if (on) player.loadCategory(cat, true);
     },
     [on, player]
   );
 
-  const handleStation = useCallback(
-    (dir: 1 | -1) => {
-      if (!on) return;
-      if (dir > 0) player.next();
-      else player.prev();
-    },
-    [on, player]
-  );
+  /* ARTISTES key — each press tunes to the next legend. Real playlists, real data. */
+  const handleArtistes = useCallback(() => {
+    if (!on) return;
+    ui.tick(1400, 0.02, 0.03);
+    const next = (artisteIdx + 1) % ARTISTES.length;
+    setArtisteIdx(next);
+    setActiveMode("artistes");
+    setActiveCategory(null);
+    player.loadArtist(ARTISTES[next], true);
+  }, [on, artisteIdx, player, ui]);
+
+  /* SPECIALS key — a mixed tape of romance, rain and travel. */
+  const handleSpecials = useCallback(() => {
+    if (!on) return;
+    ui.tick(1400, 0.02, 0.03);
+    setActiveMode("specials");
+    setActiveCategory(null);
+    player.loadMix(SPECIALS_MIX, true);
+  }, [on, player, ui]);
+
+  /* GEETMALA key — the evergreen countdown, the whole shelf. */
+  const handleGeetmala = useCallback(() => {
+    if (!on) return;
+    ui.tick(1400, 0.02, 0.03);
+    setActiveMode("geetmala");
+    setActiveCategory(null);
+    player.loadDefault(true);
+  }, [on, player, ui]);
+
+  /* Tap the LCD — pauses and resumes, like tapping a real display. */
+  const handleDisplayTap = useCallback(() => {
+    if (!on) {
+      handlePower();
+      return;
+    }
+    ui.tick(2000, 0.02, 0.03);
+    player.toggle();
+  }, [on, handlePower, player, ui]);
+
+  const handlePrev = useCallback(() => {
+    if (!on) return;
+    ui.tick(2000, 0.02, 0.03);
+    player.prev();
+  }, [on, player, ui]);
+
+  const handleNext = useCallback(() => {
+    if (!on) return;
+    ui.tick(2000, 0.02, 0.03);
+    player.next();
+  }, [on, player, ui]);
 
   const askMemory = useCallback(() => {
     ui.tick(1600, 0.03, 0.04);
@@ -149,6 +195,7 @@ export default function VirtualCarvaan() {
       );
       if (!onRef.current) {
         setActiveCategory(song.category);
+        setActiveMode(null);
         setOn(true);
         ui.powerOn();
         window.setTimeout(() => {
@@ -159,6 +206,7 @@ export default function VirtualCarvaan() {
         return;
       }
       setActiveCategory(song.category);
+      setActiveMode(null);
       if (player.playlist.length > 0 && activeCategory === song.category) {
         player.playAt(idx);
       } else {
@@ -194,12 +242,27 @@ export default function VirtualCarvaan() {
   let songNo = 0;
 
   const statusLine = !on
-    ? "the shop is quiet — press power"
+    ? "the shop is quiet — push the big knob"
     : player.playbackState === "loading"
       ? "tuning the dial…"
       : player.currentTrack
         ? `${playing ? "now playing" : "paused"} · ${player.currentTrack.title}`
         : "warming up the valves…";
+
+  const modeBtn = (label: string, mode: Mode, active: boolean, fn: () => void) => (
+    <span className="mode-key" key={label}>
+      <span className="mode-label">{label}</span>
+      <button
+        className={`mode-btn ${active ? "active" : ""} ${on ? "" : "disabled"}`}
+        onClick={fn}
+        disabled={!on}
+        aria-pressed={active}
+        aria-label={label}
+      >
+        <span className="mode-btn-face" aria-hidden="true" />
+      </button>
+    </span>
+  );
 
   return (
     <div className="carvaan-page">
@@ -242,99 +305,98 @@ export default function VirtualCarvaan() {
           onMouseLeave={resetTilt}
         >
           <div className="shell-tilt" ref={tiltRef}>
+            {/* carry handle */}
+            <div className="handle" aria-hidden="true">
+              <span className="handle-arm left" />
+              <span className="handle-grip" />
+              <span className="handle-arm right" />
+            </div>
+
             <div className={`radio-shell ${on ? "on" : "off"} ${staticFlash ? "static" : ""}`}>
               <div className="shell-sheen" aria-hidden="true" />
-              <div className="radio-body">
-                <div className="speaker-panel">
-                  <Speaker on={on} playing={playing} />
-                  <span className="grille-brand">Carvaan</span>
-                  <span className="grille-plate">Royal Blue · Saregama tribute</span>
+              <span className="clasp left" aria-hidden="true" />
+              <span className="clasp right" aria-hidden="true" />
+
+              {/* top blue face: three silver keys + the big knob */}
+              <div className="face-top">
+                <div className="modes">
+                  {modeBtn("Artistes", "artistes", activeMode === "artistes", handleArtistes)}
+                  {modeBtn("Specials", "specials", activeMode === "specials", handleSpecials)}
+                  {modeBtn("Geetmala", "geetmala", activeMode === "geetmala", handleGeetmala)}
                 </div>
-
-                <div className="control-panel">
-                  <div className="panel-header">
-                    <span className="brand-plate">Virtual Carvaan</span>
-                    <div className="power-slot">
-                      <span className={`power-invite ${on ? "hide" : ""}`}>press</span>
-                      <PowerButton on={on} onToggle={handlePower} />
-                    </div>
-                  </div>
-
-                  <div className="panel-main">
-                    <div className="display-slot">
-                      <Display
-                        on={on}
-                        playing={playing}
-                        title={player.currentTrack?.title ?? ""}
-                        artist={player.currentTrack?.artist ?? ""}
-                        category={player.currentTrack?.category ?? ""}
-                        playbackState={player.playbackState}
-                      />
-                    </div>
-                    <div className="volume-slot">
-                      <VolumeKnob
-                        label="VOLUME"
-                        value={player.volume}
-                        onChange={player.setVolume}
-                        on={on}
-                        size={62}
-                        onTick={() => ui.tick(1600, 0.02, 0.03)}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="panel-controls">
-                    <ControlButtons
-                      on={on}
-                      playing={playing}
-                      onToggle={player.toggle}
-                      onNext={player.next}
-                      onPrev={player.prev}
-                      onTick={() => ui.tick(2000, 0.02, 0.03)}
-                    />
-                    <span className={`ctrl-led ${playing ? "lit" : ""}`} aria-hidden="true" />
-                  </div>
-
-                  <div className="panel-presets">
-                    <PresetButtons
-                      presets={presets}
-                      active={activeCategory}
-                      on={on}
-                      onSelect={handlePreset}
-                      onTick={() => ui.tick(1400, 0.02, 0.03)}
-                    />
-                  </div>
-
-                  <div className="panel-footer">
-                    <div className="progress-bar" aria-hidden="true">
-                      <div
-                        className="progress-fill"
-                        style={{
-                          width: player.duration
-                            ? `${(player.progress / player.duration) * 100}%`
-                            : "0%",
-                        }}
-                      />
-                    </div>
-                    <div className="station-slot">
-                      <StationKnob
-                        label="TUNE"
-                        on={on}
-                        size={70}
-                        onChange={handleStation}
-                        onTick={() => ui.tick(1200, 0.02, 0.03)}
-                      />
-                    </div>
-                  </div>
+                <div className="big-knob">
+                  <VolumeKnob
+                    label="Volume — push for power"
+                    value={player.volume}
+                    onChange={player.setVolume}
+                    on={on}
+                    size={104}
+                    onPush={handlePower}
+                    onTick={() => ui.tick(1600, 0.02, 0.03)}
+                  />
                 </div>
               </div>
-              <div className="shell-foot" aria-hidden="true">
-                <span className="shell-screw" />
-                <span className="shell-screw" />
+
+              <div className="chrome-strip" aria-hidden="true" />
+
+              {/* black band: LCD + prev/next */}
+              <div className="band">
+                <div
+                  className="display-tap"
+                  onClick={handleDisplayTap}
+                  title={on ? "Tap to pause / resume" : "Tap to switch on"}
+                  role="button"
+                  aria-label={on ? (playing ? "Pause" : "Play") : "Switch on"}
+                >
+                  <Display
+                    on={on}
+                    playing={playing}
+                    title={player.currentTrack?.title ?? ""}
+                    artist={player.currentTrack?.artist ?? ""}
+                    category={player.currentTrack?.category ?? ""}
+                    playbackState={player.playbackState}
+                  />
+                </div>
+                <div className="band-btns">
+                  <button
+                    className={`band-btn ${on ? "" : "disabled"}`}
+                    onClick={handlePrev}
+                    disabled={!on}
+                    aria-label="Previous song"
+                  >
+                    <SkipBack size={13} strokeWidth={2.6} />
+                  </button>
+                  <button
+                    className={`band-btn ${on ? "" : "disabled"}`}
+                    onClick={handleNext}
+                    disabled={!on}
+                    aria-label="Next song"
+                  >
+                    <SkipForward size={13} strokeWidth={2.6} />
+                  </button>
+                </div>
+                <div className="progress-hairline" aria-hidden="true">
+                  <div
+                    className="progress-hairline-fill"
+                    style={{
+                      width: player.duration
+                        ? `${(player.progress / player.duration) * 100}%`
+                        : "0%",
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div className="chrome-strip" aria-hidden="true" />
+
+              {/* speaker grille */}
+              <div className="speaker-panel">
+                <Speaker on={on} playing={playing} cols={26} rows={12} />
               </div>
             </div>
           </div>
           <div className="floor-shadow" aria-hidden="true" />
+          <p className="object-caption">tap the screen to pause · push the big knob for power</p>
         </div>
       </div>
 
@@ -398,6 +460,7 @@ export default function VirtualCarvaan() {
           <button className="chit-btn ghost" onClick={() => setChitOpen(false)}>Back to the radio</button>
         </div>
       </aside>
+
     </div>
   );
 }

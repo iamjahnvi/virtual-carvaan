@@ -21,6 +21,8 @@ export type MusicPlayer = {
   /** Jump to a track inside the currently loaded playlist and play it. */
   playAt: (index: number) => void;
   loadCategory: (category: string, autoplay: boolean) => Promise<void>;
+  loadArtist: (artist: string, autoplay: boolean) => Promise<void>;
+  loadMix: (categories: string[], autoplay: boolean) => Promise<void>;
   loadMood: (mood: Mood, autoplay: boolean) => Promise<void>;
   loadDefault: (autoplay: boolean) => Promise<void>;
   stop: () => void;
@@ -230,6 +232,20 @@ export function useMusicPlayer(): MusicPlayer {
     [loadPlaylist]
   );
 
+  const loadArtist = useCallback(
+    async (artist: string, autoplay: boolean) => {
+      await loadPlaylist(() => musicService.searchByArtist(artist), autoplay);
+    },
+    [loadPlaylist]
+  );
+
+  const loadMix = useCallback(
+    async (categories: string[], autoplay: boolean) => {
+      await loadPlaylist(() => musicService.searchByCategories(categories), autoplay);
+    },
+    [loadPlaylist]
+  );
+
   const loadMood = useCallback(
     async (mood: Mood, autoplay: boolean) => {
       await loadPlaylist(() => musicService.searchByMood(mood), autoplay);
@@ -263,6 +279,8 @@ export function useMusicPlayer(): MusicPlayer {
     setVolume,
     seek,
     loadCategory,
+    loadArtist,
+    loadMix,
     loadMood,
     loadDefault,
     stop,
